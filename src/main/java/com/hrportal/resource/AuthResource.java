@@ -7,18 +7,25 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.UUID;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 
+import com.hrportal.config.ApiPaths;
 import com.hrportal.entity.User;
 
-@Path("/auth")
+@Path(ApiPaths.AUTH_BASE)
 @Produces(MediaType.APPLICATION_JSON)
 public class AuthResource {
 
+    private static final String SECRET = "hr-portal-secret-key-2026";
+
     @POST
-    @Path("/login")
+    @Path(ApiPaths.AUTH_LOGIN)
     @Consumes(MediaType.APPLICATION_JSON)
     @Transactional
     public Response login(Map<String, String> body) {
@@ -34,8 +41,9 @@ public class AuthResource {
             return errorResponse(Response.Status.UNAUTHORIZED, "Invalid username or password");
         }
 
-        String token = UUID.randomUUID().toString();
-        user.token = token;
+        String raw = user.id + "|" + user.username + "|" + user.role + "|" + user.name;
+        String payload = Base64.getUrlEncoder().withoutPadding().encodeToString(raw.getBytes(StandardCharsets.UTF_8));
+        String token = payload + "." + hmac(payload);
 
         Map<String, Object> userMap = new LinkedHashMap<>();
         userMap.put("id", String.valueOf(user.id));
@@ -52,19 +60,35 @@ public class AuthResource {
     }
 
     public static User getUserFromToken(String authHeader) {
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) return null;
+        String[] parts = authHeader.substring(7).trim().split("\\.");
+        if (parts.length != 2) return null;
+        if (!MessageDigest.isEqual(parts[1].getBytes(StandardCharsets.UTF_8), hmac(parts[0]).getBytes(StandardCharsets.UTF_8))) {
             return null;
         }
-        String token = authHeader.substring(7).trim();
-        if (token.isEmpty()) {
-            return null;
+        String[] data = new String(Base64.getUrlDecoder().decode(parts[0]), StandardCharsets.UTF_8).split("\\|", 4);
+        if (data.length < 4) return null;
+
+        User user = new User();
+        user.id = Long.parseLong(data[0]);
+        user.username = data[1];
+        user.role = data[2];
+        user.name = data[3];
+        return user;
+    }
+
+    private static String hmac(String data) {
+        try {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(SECRET.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+            return Base64.getUrlEncoder().withoutPadding().encodeToString(mac.doFinal(data.getBytes(StandardCharsets.UTF_8)));
+        } catch (Exception e) {
+            throw new RuntimeException(e);
         }
-        return User.find("token", token).firstResult();
     }
 
     public static boolean isActionUser(User user) {
-        return user != null
-                && ("MAKER".equalsIgnoreCase(user.role) || "CHECKER".equalsIgnoreCase(user.role));
+        return user != null && ("MAKER".equalsIgnoreCase(user.role) || "CHECKER".equalsIgnoreCase(user.role));
     }
 
     public static Response errorResponse(Response.Status status, String message) {

@@ -17,10 +17,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.hrportal.config.ApiPaths;
 import com.hrportal.entity.Designation;
 import com.hrportal.entity.User;
 
-@Path("/designations")
+@Path(ApiPaths.DESIGNATIONS_BASE)
 @Produces(MediaType.APPLICATION_JSON)
 public class DesignationResource {
 
@@ -68,7 +69,7 @@ public class DesignationResource {
     }
 
     @PUT
-    @Path("/{id}")
+    @Path(ApiPaths.BY_ID)
     @Consumes(MediaType.APPLICATION_JSON)
     @Transactional
     public Response updateDesignation(
@@ -104,7 +105,7 @@ public class DesignationResource {
     }
 
     @DELETE
-    @Path("/{id}")
+    @Path(ApiPaths.BY_ID)
     @Transactional
     public Response deleteDesignation(
             @HeaderParam("Authorization") String authHeader,

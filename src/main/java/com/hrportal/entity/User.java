@@ -26,6 +26,4 @@ public class User extends PanacheEntityBase {
 
     @Column(nullable = false)
     public String role;
-
-    public String token;
 }

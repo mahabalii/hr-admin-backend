@@ -36,6 +36,13 @@ public class ApprovalRequest extends PanacheEntityBase {
     public String status;
     public String remarks;
 
+    // Optional attached proof (linked across Approval Requests & Audit)
+    public String attachmentType;
+    public String attachmentName;
+    public String attachmentObjectKey;
+    public String attachmentContentType;
+    public Long attachmentSize;
+
     public Long createdById;
     public String createdByUsername;
     public String createdByName;

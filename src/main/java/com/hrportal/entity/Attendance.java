@@ -26,4 +26,11 @@ public class Attendance extends PanacheEntityBase {
     public String checkIn;
     public String checkOut;
     public String status;
+
+    // Optional MinIO supporting document
+    public String documentType; // MEDICAL_CERTIFICATE, CORRECTION_PROOF, SUPPORTING_DOCUMENT
+    public String fileName;
+    public String objectKey;
+    public String contentType;
+    public Long fileSize;
 }

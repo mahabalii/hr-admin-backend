@@ -17,10 +17,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.hrportal.config.ApiPaths;
 import com.hrportal.entity.EmployeeTypes;
 import com.hrportal.entity.User;
 
-@Path("/employee-types")
+@Path(ApiPaths.EMPLOYEE_TYPES_BASE)
 @Produces(MediaType.APPLICATION_JSON)
 public class EmployeeTypesResource {
 
@@ -68,7 +69,7 @@ public class EmployeeTypesResource {
     }
 
     @PUT
-    @Path("/{id}")
+    @Path(ApiPaths.BY_ID)
     @Consumes(MediaType.APPLICATION_JSON)
     @Transactional
     public Response updateEmployeeType(
@@ -104,7 +105,7 @@ public class EmployeeTypesResource {
     }
 
     @DELETE
-    @Path("/{id}")
+    @Path(ApiPaths.BY_ID)
     @Transactional
     public Response deleteEmployeeType(
             @HeaderParam("Authorization") String authHeader,

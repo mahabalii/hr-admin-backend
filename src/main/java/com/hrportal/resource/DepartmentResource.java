@@ -17,10 +17,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.hrportal.config.ApiPaths;
 import com.hrportal.entity.Department;
 import com.hrportal.entity.User;
 
-@Path("/departments")
+@Path(ApiPaths.DEPARTMENTS_BASE)
 @Produces(MediaType.APPLICATION_JSON)
 public class DepartmentResource {
 
@@ -68,7 +69,7 @@ public class DepartmentResource {
     }
 
     @PUT
-    @Path("/{id}")
+    @Path(ApiPaths.BY_ID)
     @Consumes(MediaType.APPLICATION_JSON)
     @Transactional
     public Response updateDepartment(
@@ -104,7 +105,7 @@ public class DepartmentResource {
     }
 
     @DELETE
-    @Path("/{id}")
+    @Path(ApiPaths.BY_ID)
     @Transactional
     public Response deleteDepartment(
             @HeaderParam("Authorization") String authHeader,
